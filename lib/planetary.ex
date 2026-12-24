@@ -1,9 +1,7 @@
 defmodule Planetary do
   @moduledoc """
-  Planetary keeps the contexts that define your domain
-  and business logic.
+  Calculates the fuel needed for interplanetary flights.
 
-  Contexts are also responsible for managing your data, regardless
-  if it comes from the database, an external API or others.
+  The domain lives in `Planetary.Missions`.
   """
 end
