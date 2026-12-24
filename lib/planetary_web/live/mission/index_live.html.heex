@@ -1,52 +1,49 @@
 <Layouts.app flash={@flash}>
-  <.header>
-    Interplanetary fuel calculator
-    <:subtitle>Enter the ship's mass and flight path to see the fuel it needs.</:subtitle>
-  </.header>
+  <h1 class="text-[clamp(0.8rem,4.75vw,2rem)] font-semibold leading-tight tracking-tight whitespace-nowrap">
+    How much fuel does your mission need?
+  </h1>
 
   <%!-- phx-submit stops the Enter key from reloading the page. --%>
-  <.form for={@form} id="mission-form" phx-change="validate" phx-submit="validate">
-    <.input
-      field={@form[:mass]}
-      label="Equipment mass (kg)"
-      inputmode="numeric"
-      autocomplete="off"
-      placeholder="e.g. 28801"
-    />
+  <.form
+    for={@form}
+    id="mission-form"
+    phx-change="validate"
+    phx-submit="validate"
+    class="mt-7 space-y-9"
+  >
+    <.weight_input field={@form[:mass]} value={@params["mass"]} />
 
-    <h2 class="mt-4 mb-2 font-semibold">Flight path</h2>
+    <section aria-labelledby="route-title">
+      <h2 id="route-title" class="text-lg font-semibold">Route</h2>
+      <%!-- The wrapper keeps the keyboard focus on what follows when the note appears. --%>
+      <div id="steps">
+        <p :if={@steps != []} class="mt-1 flex gap-1.5 text-[0.9375rem] text-base-content/75">
+          <.icon name="hero-information-circle" class="mt-0.5 size-5 shrink-0 text-primary" />
+          The weight under each step is only the fuel it needs, not equipment + fuel.
+        </p>
 
-    <.no_steps :if={@no_steps?} />
-
-    <div id="steps" class="space-y-3">
-      <.inputs_for :let={step} field={@form[:steps]}>
-        <.step_row
-          step={step}
-          sort_name="mission[steps_sort][]"
-          drop_name="mission[steps_drop][]"
-        />
-      </.inputs_for>
-    </div>
-
-    <%!-- Always sent, so that removing the last step reaches the server. --%>
-    <input type="hidden" name="mission[steps_drop][]" />
-
-    <.button
-      id="add-step"
-      type="button"
-      name="mission[steps_sort][]"
-      value="new"
-      phx-click={JS.dispatch("change")}
-      class="btn btn-primary btn-soft mt-4 w-full sm:w-auto"
-    >
-      <.icon name="hero-plus" class="size-4" /> Add step
-    </.button>
+        <ol class={["mt-4", !@weight? && "opacity-60"]}>
+          <.step
+            :for={{step, index} <- Enum.with_index(@steps)}
+            step={step}
+            index={index}
+            fuel={@fuel && Enum.at(@fuel.steps, index).fuel}
+            warning={Enum.find(@warnings, &(&1.step == index + 1))}
+            open?={@weight? && @editing == {:step, index}}
+            disabled={!@weight?}
+          />
+        </ol>
+      </div>
+      <.next_step :if={@weight?} previous={List.last(@steps)} editing={@editing} />
+      <.route_locked :if={!@weight?} started?={@steps != []} />
+    </section>
   </.form>
 
-  <div id="results" aria-live="polite">
-    <.fuel_results :if={@fuel && !@no_steps?} fuel={@fuel} />
-    <p :if={!@fuel && !@no_steps?} id="incomplete-mission" class="text-base-content/70">
-      Complete the mass and every step to see the fuel needed.
-    </p>
-  </div>
+  <:footer>
+    <%!-- On a phone only the fuel stays in view, to leave room for the route. --%>
+    <footer class="max-sm:contents sm:sticky sm:bottom-0">
+      <.weight_summary :if={@fuel} mass={@mass} fuel={@fuel} />
+      <.fuel_needed fuel={@fuel} weight?={@weight?} mass={@params["mass"]} />
+    </footer>
+  </:footer>
 </Layouts.app>

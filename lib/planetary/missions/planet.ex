@@ -10,7 +10,7 @@ defmodule Planetary.Missions.Planet do
 
   @planets [
     earth: %{name: "Earth", gravity: 9.807},
-    moon: %{name: "Moon", gravity: 1.62},
+    moon: %{name: "Moon", name_in_text: "the Moon", gravity: 1.62},
     mars: %{name: "Mars", gravity: 3.711}
   ]
 
@@ -19,6 +19,13 @@ defmodule Planetary.Missions.Planet do
 
   @spec name(t()) :: String.t()
   def name(planet), do: Keyword.fetch!(@planets, planet).name
+
+  @doc "The name as it reads in a sentence, such as \"the Moon\"."
+  @spec name_in_text(t()) :: String.t()
+  def name_in_text(planet) do
+    planet = Keyword.fetch!(@planets, planet)
+    Map.get(planet, :name_in_text, planet.name)
+  end
 
   @doc "Surface gravity in m/s²."
   @spec gravity(t()) :: float()

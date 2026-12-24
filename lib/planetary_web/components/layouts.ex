@@ -28,21 +28,26 @@ defmodule PlanetaryWeb.Layouts do
   attr :flash, :map, required: true, doc: "the map of flash messages"
 
   slot :inner_block, required: true
+  slot :footer, doc: "full-width content at the bottom of the page"
 
   def app(assigns) do
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <.link navigate={~p"/"} class="text-lg font-semibold">Planetary</.link>
-      </div>
-      <.theme_toggle />
-    </header>
+    <div class="flex min-h-dvh flex-col">
+      <header class="navbar px-5 sm:px-6 lg:px-8">
+        <div class="flex-1">
+          <.link navigate={~p"/"} class="text-lg font-semibold text-primary">Planetary</.link>
+        </div>
+        <.theme_toggle />
+      </header>
 
-    <main class="px-4 py-8 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
-        {render_slot(@inner_block)}
-      </div>
-    </main>
+      <main class="flex-1 px-5 pt-4 pb-10 sm:px-6 sm:pt-8">
+        <div class="mx-auto max-w-[37rem]">
+          {render_slot(@inner_block)}
+        </div>
+      </main>
+
+      {render_slot(@footer)}
+    </div>
 
     <.flash_group flash={@flash} />
     """

@@ -18,20 +18,19 @@
   themes: false;
 }
 
-/* daisyUI theme plugin.
-  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
-  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
+/* daisyUI theme plugin. The colors for actions, planets and the fuel band are below the
+  two themes. */
 @plugin "daisyui/packages/bundle/daisyui-theme" {
   name: "dark";
   default: false;
   prefersdark: true;
   color-scheme: "dark";
-  --color-base-100: oklch(30.33% 0.016 252.42);
-  --color-base-200: oklch(25.26% 0.014 253.1);
-  --color-base-300: oklch(20.15% 0.012 254.09);
-  --color-base-content: oklch(97.807% 0.029 256.847);
-  --color-primary: oklch(58% 0.233 277.117);
-  --color-primary-content: oklch(96% 0.018 272.314);
+  --color-base-100: #141729;
+  --color-base-200: #20243c;
+  --color-base-300: #2a2f4a;
+  --color-base-content: #e9eaf6;
+  --color-primary: #b0a9ff;
+  --color-primary-content: #14162a;
   --color-secondary: oklch(58% 0.233 277.117);
   --color-secondary-content: oklch(96% 0.018 272.314);
   --color-accent: oklch(60% 0.25 292.717);
@@ -42,8 +41,8 @@
   --color-info-content: oklch(97% 0.013 236.62);
   --color-success: oklch(60% 0.118 184.704);
   --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
+  --color-warning: #3b2d10;
+  --color-warning-content: #ffd98a;
   --color-error: oklch(58% 0.253 17.585);
   --color-error-content: oklch(96% 0.015 12.422);
   --radius-selector: 0.25rem;
@@ -61,12 +60,12 @@
   default: true;
   prefersdark: false;
   color-scheme: "light";
-  --color-base-100: oklch(98% 0 0);
-  --color-base-200: oklch(96% 0.001 286.375);
-  --color-base-300: oklch(92% 0.004 286.32);
-  --color-base-content: oklch(21% 0.006 285.885);
-  --color-primary: oklch(70% 0.213 47.604);
-  --color-primary-content: oklch(98% 0.016 73.684);
+  --color-base-100: #fbfbfe;
+  --color-base-200: #eeeefa;
+  --color-base-300: #dcdfec;
+  --color-base-content: #1e2340;
+  --color-primary: #4a41ae;
+  --color-primary-content: #ffffff;
   --color-secondary: oklch(55% 0.027 264.364);
   --color-secondary-content: oklch(98% 0.002 247.839);
   --color-accent: oklch(0% 0 0);
@@ -77,8 +76,8 @@
   --color-info-content: oklch(97% 0.014 254.604);
   --color-success: oklch(70% 0.14 182.503);
   --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
+  --color-warning: #fff0cf;
+  --color-warning-content: #7a4a05;
   --color-error: oklch(58% 0.253 17.585);
   --color-error-content: oklch(96% 0.015 12.422);
   --radius-selector: 0.25rem;
@@ -89,6 +88,32 @@
   --border: 1.5px;
   --depth: 1;
   --noise: 0;
+}
+
+/* Colors daisyUI has no name for. "soft" is the background behind the plain color. */
+@theme {
+  --color-launch: #5146b8;
+  --color-launch-soft: #e6e4fb;
+  --color-land: #0d6f66;
+  --color-land-soft: #d3f0eb;
+  --color-earth: #2f7fb5;
+  --color-moon: #8d93a8;
+  --color-mars: #c4553a;
+  --color-band: #2b2a6b;
+  --color-band-content: #ffffff;
+  --color-band-soft: #cfcef2;
+  --color-band-warning: #ffd98a;
+}
+
+[data-theme="dark"] {
+  --color-launch: #c0baff;
+  --color-launch-soft: #332e6b;
+  --color-land: #7fdccf;
+  --color-land-soft: #12453f;
+  --color-earth: #5caadd;
+  --color-moon: #b3b8ca;
+  --color-mars: #e07c62;
+  --color-band: #2f2d74;
 }
 
 /* Add variants based on LiveView classes */

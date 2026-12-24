@@ -10,11 +10,19 @@ defmodule Planetary.Missions do
   alias Planetary.Missions.Mission
   alias Planetary.Missions.Planet
 
+  @typedoc "A change that makes an inconsistent step follow from the one before it."
+  @type fix ::
+          {:change_planet, Planet.t()}
+          | {:insert, FuelCalculator.action(), Planet.t()}
+
+  @typedoc "Why a step can't follow the one before it. Steps are numbered from 1."
+  @type warning :: %{step: pos_integer(), message: String.t(), fix: fix()}
+
   @typedoc "The fuel for a mission, with a warning for each inconsistent step."
   @type fuel_plan :: %{
           total: non_neg_integer(),
           steps: [FuelCalculator.step()],
-          warnings: [String.t()]
+          warnings: [warning()]
         }
 
   @doc "Lists the actions a step can take."
@@ -28,6 +36,10 @@ defmodule Planetary.Missions do
   @doc "Returns the display name of a planet."
   @spec planet_name(Planet.t()) :: String.t()
   defdelegate planet_name(planet), to: Planet, as: :name
+
+  @doc "Returns a planet's name as it reads in a sentence, such as \"the Moon\"."
+  @spec planet_name_in_text(Planet.t()) :: String.t()
+  defdelegate planet_name_in_text(planet), to: Planet, as: :name_in_text
 
   @doc "Returns a changeset for a mission, for use in forms."
   @spec change_mission(map()) :: Ecto.Changeset.t()
@@ -65,13 +77,30 @@ defmodule Planetary.Missions do
     Enum.reject(pairs, fn [{previous, _}, {next, _}] -> can_follow?(previous, next) end)
   end
 
-  defp inconsistency_warning([previous, next]) do
-    "Step #{describe(next)} can't follow step #{describe(previous)}."
-  end
-
   defp can_follow?({:launch, _from}, {:land, _on}), do: true
   defp can_follow?({:land, planet}, {:launch, planet}), do: true
   defp can_follow?(_previous, _next), do: false
 
-  defp describe({{action, planet}, number}), do: "#{number} (#{action} #{Planet.name(planet)})"
+  defp inconsistency_warning([{previous, _}, {next, number}]) do
+    {message, fix} = explain(previous, next)
+
+    %{step: number, message: message, fix: fix}
+  end
+
+  defp explain({:land, current}, {:launch, other}) do
+    {"The ship is on #{planet_name_in_text(current)}, " <>
+       "so it can't launch from #{planet_name_in_text(other)}.", {:change_planet, current}}
+  end
+
+  defp explain({:land, current}, {:land, next}) do
+    {"The ship is already on #{planet_name_in_text(current)}. " <>
+       "It has to launch before it can land on #{planet_name_in_text(next)}.",
+     {:insert, :launch, current}}
+  end
+
+  defp explain({:launch, previous}, {:launch, next}) do
+    {"The ship has already launched from #{planet_name_in_text(previous)}. " <>
+       "It has to land before it can launch from #{planet_name_in_text(next)}.",
+     {:insert, :land, next}}
+  end
 end

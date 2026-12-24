@@ -16,4 +16,8 @@ defmodule Planetary.Missions.PlanetTest do
   test "knows each planet's display name" do
     assert Enum.map(Planet.all(), &Planet.name/1) == ["Earth", "Moon", "Mars"]
   end
+
+  test "knows how each planet's name reads in a sentence" do
+    assert Enum.map(Planet.all(), &Planet.name_in_text/1) == ["Earth", "the Moon", "Mars"]
+  end
 end
