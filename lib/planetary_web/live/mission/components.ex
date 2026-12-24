@@ -34,7 +34,7 @@ defmodule PlanetaryWeb.Mission.Components do
         />
         <span>kg</span>
       </div>
-      <p :if={@errors != []} id="mass-error" class="mt-1.5 text-[0.9375rem] text-warning-content">
+      <p :if={@errors != []} id="mass-error" class="mt-1.5 text-[0.9375rem] text-error">
         The weight {Enum.join(@errors, " and ")}.
       </p>
     </div>
@@ -78,22 +78,37 @@ defmodule PlanetaryWeb.Mission.Components do
       <p
         :if={@fuel}
         id={"#{@id}-fuel"}
-        class="-mt-1.5 pb-2 text-[0.9375rem] text-base-content/75"
+        class="-mt-1.5 text-[0.9375rem] text-base-content/75"
       >
         <span class="font-medium text-base-content tabular-nums">{kg(@fuel)}</span>
         of fuel for this {action_noun(@step.action)}
       </p>
 
-      <.choices :if={@open?} action={@step.action} planet={@step.planet} focus={"##{@id}"}>
-        <button
-          type="button"
-          id="remove-step"
-          phx-click={JS.push("remove", value: %{index: @index}) |> JS.focus(to: "#next-step")}
-          class={[choice_class(), "-mr-2.5 ml-auto text-base-content/75"]}
-        >
-          Remove
-        </button>
-      </.choices>
+      <div :if={@open?} class="space-y-2 pt-3">
+        <.radio_group
+          legend="Change action"
+          name="action"
+          options={action_options()}
+          selected={@step.action}
+        />
+        <.radio_group
+          legend="Change planet"
+          name="planet"
+          options={planet_options()}
+          selected={@step.planet}
+        />
+      </div>
+
+      <button
+        :if={!@disabled}
+        type="button"
+        id={"remove-#{@id}"}
+        phx-click={JS.push("remove", value: %{index: @index}) |> JS.focus(to: "#next-step")}
+        aria-label={"Remove step #{@index + 1}"}
+        class="-ml-2.5 min-h-10 cursor-pointer rounded-lg px-2.5 text-[0.9375rem] text-error underline underline-offset-4 hover:bg-base-200"
+      >
+        Remove
+      </button>
 
       <div
         :if={@warning}
@@ -157,16 +172,23 @@ defmodule PlanetaryWeb.Mission.Components do
     assigns = assign(assigns, :action, action)
 
     ~H"""
-    <.choices action={@action} focus="#next-step">
+    <div class="space-y-2 pt-1 pb-2">
+      <.radio_group
+        legend="Choose action"
+        name="action"
+        options={action_options()}
+        selected={@action}
+      />
+      <.planet_to_add legend="Choose planet" action={@action} />
       <button
         type="button"
         id="cancel-step"
         phx-click={JS.push("cancel") |> JS.focus(to: "#next-step")}
-        class={[choice_class(), "-mr-2.5 ml-auto text-base-content/75"]}
+        class={[choice_class(), "-ml-2.5 text-base-content/75"]}
       >
         Cancel
       </button>
-    </.choices>
+    </div>
     """
   end
 
@@ -188,21 +210,39 @@ defmodule PlanetaryWeb.Mission.Components do
 
   defp next_step_choices(assigns) do
     ~H"""
-    <p class="flex min-h-11 items-center font-semibold">
-      {if @previous, do: "Where does it land?", else: "Where does the ship launch from?"}
-    </p>
-    <div class="-ml-2.5 flex flex-wrap gap-1">
-      <button
-        :for={planet <- Missions.planets()}
-        type="button"
-        id={"next-#{planet}"}
-        phx-click={add_step(if(@previous, do: :land, else: :launch), planet)}
-        class={choice_class()}
-      >
-        <.planet_dot planet={planet} /> {Missions.planet_name(planet)}
-      </button>
+    <.planet_to_add
+      legend={if @previous, do: "Where does it land?", else: "Where does the ship launch from?"}
+      legend_class="flex min-h-11 items-center font-semibold"
+      action={if @previous, do: :land, else: :launch}
+    />
+    <div class="-ml-2.5">
       <.other_step action={if @previous, do: :launch, else: :land} />
     </div>
+    """
+  end
+
+  attr :legend, :string, required: true
+  attr :legend_class, :string, default: "text-[0.9375rem] text-base-content/75"
+  attr :action, :any, required: true, doc: "the action of the step to add"
+
+  # Selecting a planet adds the step. Each input has its own name, so that the
+  # arrow keys can't select one, and add a step, on the way to another.
+  defp planet_to_add(assigns) do
+    ~H"""
+    <fieldset>
+      <legend class={@legend_class}>{@legend}</legend>
+      <div class="flex flex-wrap gap-x-6">
+        <.radio
+          :for={{planet, name} <- planet_options()}
+          id={"next-#{planet}"}
+          name={"next-#{planet}"}
+          value={planet}
+          label={name}
+          checked={false}
+          phx-change={add_step(@action, planet)}
+        />
+      </div>
+    </fieldset>
     """
   end
 
@@ -214,47 +254,58 @@ defmodule PlanetaryWeb.Mission.Components do
       type="button"
       id="other-step"
       phx-click={JS.push("other", value: %{action: @action}) |> JS.focus(to: "#next-step")}
-      class={[choice_class(), "text-base-content/75"]}
+      class={[choice_class(), "text-base-content/75 underline underline-offset-4"]}
     >
-      Other step
+      Choose different action
     </button>
     """
   end
 
-  attr :action, :any, required: true
-  attr :planet, :atom, default: nil
-  attr :focus, :string, required: true, doc: "what to focus when a planet closes the choices"
-  slot :inner_block, required: true
+  attr :legend, :string, required: true
+  attr :name, :string, required: true
+  attr :options, :list, required: true, doc: "the values to choose from, with their labels"
+  attr :selected, :any, required: true
 
-  defp choices(assigns) do
+  defp radio_group(assigns) do
     ~H"""
-    <div class="-ml-2.5 space-y-1.5 pb-2">
-      <div class="flex gap-1">
-        <button
-          :for={action <- Missions.actions()}
-          type="button"
-          id={"choose-#{action}"}
-          phx-click={JS.push("choose", value: %{action: action})}
-          aria-pressed={to_string(to_string(action) == to_string(@action))}
-          class={choice_class()}
-        >
-          {action_label(action)}
-        </button>
-        {render_slot(@inner_block)}
+    <fieldset>
+      <legend class="text-[0.9375rem] text-base-content/75">{@legend}</legend>
+      <div class="flex flex-wrap gap-x-6">
+        <.radio
+          :for={{value, label} <- @options}
+          id={"choose-#{value}"}
+          name={@name}
+          value={value}
+          label={label}
+          checked={to_string(value) == to_string(@selected)}
+          phx-change="choose"
+        />
       </div>
-      <div class="flex flex-wrap gap-1">
-        <button
-          :for={planet <- Missions.planets()}
-          type="button"
-          id={"choose-#{planet}"}
-          phx-click={JS.push("choose", value: %{planet: planet}) |> JS.focus(to: @focus)}
-          aria-pressed={@planet && to_string(planet == @planet)}
-          class={choice_class()}
-        >
-          <.planet_dot planet={planet} /> {Missions.planet_name(planet)}
-        </button>
-      </div>
-    </div>
+    </fieldset>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :name, :string, required: true
+  attr :value, :any, required: true
+  attr :label, :string, required: true
+  attr :checked, :boolean, required: true
+  attr :rest, :global
+
+  defp radio(assigns) do
+    ~H"""
+    <label class="flex min-h-11 cursor-pointer items-center gap-2">
+      <input
+        type="radio"
+        id={@id}
+        name={@name}
+        value={@value}
+        checked={@checked}
+        class="size-4.5 cursor-pointer accent-primary"
+        {@rest}
+      />
+      {@label}
+    </label>
     """
   end
 
@@ -394,8 +445,7 @@ defmodule PlanetaryWeb.Mission.Components do
 
   defp choice_class do
     "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 whitespace-nowrap " <>
-      "hover:bg-base-200 aria-pressed:bg-base-200 aria-pressed:font-semibold " <>
-      "aria-pressed:inset-ring-2 aria-pressed:inset-ring-primary"
+      "hover:bg-base-200"
   end
 
   defp marker_class(:launch), do: "bg-launch-soft text-launch"
@@ -406,6 +456,12 @@ defmodule PlanetaryWeb.Mission.Components do
 
   defp action_label(:launch), do: "Launch from"
   defp action_label(:land), do: "Land on"
+
+  defp action_options, do: Enum.map(Missions.actions(), &{&1, action_name(&1)})
+  defp planet_options, do: Enum.map(Missions.planets(), &{&1, Missions.planet_name(&1)})
+
+  defp action_name(:launch), do: "Launch"
+  defp action_name(:land), do: "Land"
 
   defp action_noun(:launch), do: "launch"
   defp action_noun(:land), do: "landing"

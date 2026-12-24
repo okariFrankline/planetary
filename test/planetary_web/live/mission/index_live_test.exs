@@ -111,7 +111,7 @@ defmodule PlanetaryWeb.Mission.IndexLiveTest do
       assert path(view) == @apollo_11
       assert has_element?(view, "#step-2[disabled]")
       assert has_element?(view, "#route-locked", "to keep planning your route")
-      refute has_element?(view, "#remove-step")
+      refute has_element?(view, "#remove-step-2")
 
       enter_weight(view, "28801")
 
@@ -134,10 +134,10 @@ defmodule PlanetaryWeb.Mission.IndexLiveTest do
     end
 
     test "asks where to land after a launch", %{view: view} do
-      click(view, "#next-earth")
+      add_planet(view, :earth)
       assert has_element?(view, "#next-step", "Where does it land?")
 
-      click(view, "#next-moon")
+      add_planet(view, :moon)
       assert path(view) == [launch: :earth, land: :moon]
     end
 
@@ -150,6 +150,8 @@ defmodule PlanetaryWeb.Mission.IndexLiveTest do
     end
 
     test "can be cancelled", %{view: view} do
+      assert has_element?(view, "#other-step", "Choose different action")
+
       click(view, "#other-step")
       click(view, "#cancel-step")
 
@@ -163,22 +165,32 @@ defmodule PlanetaryWeb.Mission.IndexLiveTest do
       enter_mission(view, "28801", @apollo_11)
     end
 
-    test "changes its planet and closes it", %{view: view} do
+    test "changes its planet and keeps it open", %{view: view} do
       click(view, "#step-2")
       assert has_element?(view, ~s|#step-2[aria-expanded="true"]|)
 
-      click(view, "#choose-mars")
+      assert has_element?(view, "legend", "Change planet")
+      assert has_element?(view, "#choose-moon[checked]")
+
+      choose(view, "planet", :mars)
 
       assert path(view) == [launch: :earth, land: :mars, launch: :moon, land: :earth]
-      assert has_element?(view, ~s|#step-2[aria-expanded="false"]|)
+      assert has_element?(view, ~s|#step-2[aria-expanded="true"]|)
+      assert has_element?(view, "#choose-mars[checked]")
+      refute has_element?(view, "#choose-moon[checked]")
     end
 
     test "changes its action and keeps it open", %{view: view} do
       click(view, "#step-1")
-      click(view, "#choose-land")
+      assert has_element?(view, "legend", "Change action")
+      assert has_element?(view, "#choose-launch[checked]")
+
+      choose(view, "action", :land)
 
       assert path(view) == [land: :earth, land: :moon, launch: :moon, land: :earth]
       assert has_element?(view, ~s|#step-1[aria-expanded="true"]|)
+      assert has_element?(view, "#choose-land[checked]")
+      refute has_element?(view, "#choose-launch[checked]")
     end
 
     test "opens one step at a time, and closes it when selected again", %{view: view} do
@@ -192,8 +204,7 @@ defmodule PlanetaryWeb.Mission.IndexLiveTest do
     end
 
     test "removes it and checks the route again", %{view: view} do
-      click(view, "#step-2")
-      click(view, "#remove-step")
+      click(view, "#remove-step-2")
 
       assert path(view) == [launch: :earth, launch: :moon, land: :earth]
       assert has_element?(view, "#step-2-warning")
@@ -203,8 +214,7 @@ defmodule PlanetaryWeb.Mission.IndexLiveTest do
   test "removing the last step leaves an empty route", %{view: view} do
     enter_mission(view, "28801", land: :earth)
 
-    click(view, "#step-1")
-    click(view, "#remove-step")
+    click(view, "#remove-step-1")
     enter_weight(view, "28802")
 
     assert path(view) == []
@@ -275,8 +285,20 @@ defmodule PlanetaryWeb.Mission.IndexLiveTest do
   # Adds any step, including one that makes the route inconsistent.
   defp add_step(view, {action, planet}) do
     click(view, "#other-step")
-    click(view, "#choose-#{action}")
-    click(view, "#choose-#{planet}")
+    choose(view, "action", action)
+    add_planet(view, planet)
+  end
+
+  defp add_planet(view, planet) do
+    view
+    |> element("#next-#{planet}")
+    |> render_change()
+  end
+
+  defp choose(view, name, value) do
+    view
+    |> element("#choose-#{value}")
+    |> render_change(%{name => to_string(value)})
   end
 
   defp click(view, selector) do

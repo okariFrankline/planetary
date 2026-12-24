@@ -43,8 +43,8 @@
   --color-success-content: oklch(98% 0.014 180.72);
   --color-warning: #3b2d10;
   --color-warning-content: #ffd98a;
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
+  --color-error: #ff8b98;
+  --color-error-content: #141729;
   --radius-selector: 0.25rem;
   --radius-field: 0.25rem;
   --radius-box: 0.5rem;
@@ -78,7 +78,7 @@
   --color-success-content: oklch(98% 0.014 180.72);
   --color-warning: #fff0cf;
   --color-warning-content: #7a4a05;
-  --color-error: oklch(58% 0.253 17.585);
+  --color-error: #c81e3a;
   --color-error-content: oklch(96% 0.015 12.422);
   --radius-selector: 0.25rem;
   --radius-field: 0.25rem;
