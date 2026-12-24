@@ -54,8 +54,26 @@ To also check formatting and compiler warnings:
   form its casting, errors and dynamic steps without a Repo.
 - **User input never becomes a new atom.** Actions and planets are `Ecto.Enum`
   fields, so unknown values are rejected.
-- **Each page has its own folder** under `lib/planetary_web/live`, with its
-  template and components beside it.
+
+### One folder per page
+
+Each page has its own folder under `lib/planetary_web/live`. The LiveView is
+always `index_live.ex`, and everything that only that page uses sits beside it:
+
+    lib/planetary_web/live/
+      mission/
+        index_live.ex          state and events
+        index_live.html.heex   markup
+        components.ex          step row, results and empty state
+
+- **Easy to find:** everything behind a page is in one place, so a change to the
+  page rarely leads outside its folder.
+- **Clear ownership:** a component in a page's folder belongs to that page.
+  Components shared between pages go in `lib/planetary_web/components`.
+- **Room to grow:** a new page is a new folder, and existing pages don't change.
+
+With a single page this is more structure than the app strictly needs. It is
+there so that the next page has an obvious home.
 
 ### Why the path is processed in reverse
 
