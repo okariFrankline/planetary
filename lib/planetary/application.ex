@@ -9,11 +9,7 @@ defmodule Planetary.Application do
   def start(_type, _args) do
     children = [
       PlanetaryWeb.Telemetry,
-      {DNSCluster, query: Application.get_env(:planetary, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Planetary.PubSub},
-      # Start a worker by calling: Planetary.Worker.start_link(arg)
-      # {Planetary.Worker, arg},
-      # Start to serve requests, typically the last entry
       PlanetaryWeb.Endpoint
     ]
 
