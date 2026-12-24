@@ -17,25 +17,6 @@ defmodule Planetary.MissionsTest do
     assert Missions.planet_name(:mars) == "Mars"
   end
 
-  describe "change_mission/1" do
-    test "adds and drops steps through the sort and drop params" do
-      attrs = %{
-        "mass" => "28801",
-        "steps" => %{
-          "0" => %{"action" => "launch", "planet" => "earth"},
-          "1" => %{"action" => "land", "planet" => "moon"}
-        },
-        "steps_sort" => ["0", "1", "new"],
-        "steps_drop" => ["0"]
-      }
-
-      steps = attrs |> Missions.change_mission() |> Ecto.Changeset.get_embed(:steps)
-
-      assert [%{changes: %{action: :land, planet: :moon}}, %{changes: added}] = steps
-      assert added == %{}
-    end
-  end
-
   describe "calculate_fuel/1" do
     test "returns the total and the fuel for each step" do
       assert {:ok, %{total: 51_898, steps: steps}} = calculate_fuel(@apollo_11)
@@ -67,17 +48,44 @@ defmodule Planetary.MissionsTest do
                calculate_fuel(launch: :earth, land: :moon, launch: :mars)
 
       assert total > 0
-      assert warnings == ["Step 3 (launch Mars) can't follow step 2 (land Moon)."]
+
+      assert warnings == [
+               %{
+                 step: 3,
+                 message: "The ship is on the Moon, so it can't launch from Mars.",
+                 fix: {:change_planet, :moon}
+               }
+             ]
     end
 
     test "flag two launches in a row" do
-      assert warnings(launch: :earth, launch: :earth) ==
-               ["Step 2 (launch Earth) can't follow step 1 (launch Earth)."]
+      assert warnings(launch: :earth, launch: :mars) == [
+               %{
+                 step: 2,
+                 message:
+                   "The ship has already launched from Earth. " <>
+                     "It has to land before it can launch from Mars.",
+                 fix: {:insert, :land, :mars}
+               }
+             ]
     end
 
     test "flag two landings in a row" do
-      assert warnings(land: :moon, land: :mars) ==
-               ["Step 2 (land Mars) can't follow step 1 (land Moon)."]
+      assert warnings(land: :moon, land: :mars) == [
+               %{
+                 step: 2,
+                 message:
+                   "The ship is already on the Moon. " <>
+                     "It has to launch before it can land on Mars.",
+                 fix: {:insert, :launch, :moon}
+               }
+             ]
+    end
+
+    test "flag every inconsistent step" do
+      path = [land: :moon, land: :mars, launch: :earth]
+
+      assert Enum.map(warnings(path), & &1.step) == [2, 3]
     end
   end
 

@@ -27,6 +27,6 @@ defmodule Planetary.Missions.Mission do
     |> cast(attrs, [:mass], message: fn _field, _meta -> "must be a whole number" end)
     |> validate_required([:mass])
     |> validate_number(:mass, greater_than: 0, less_than_or_equal_to: @max_mass)
-    |> cast_embed(:steps, sort_param: :steps_sort, drop_param: :steps_drop)
+    |> cast_embed(:steps)
   end
 end

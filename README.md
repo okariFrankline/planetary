@@ -48,10 +48,10 @@ To also check formatting and compiler warnings:
 | `Planetary.Missions.Planet` | The single source of truth for planets and their gravity |
 | `Planetary.Missions.Mission` and `FlightStep` | Embedded schemas that validate the form input |
 | `PlanetaryWeb.Mission.IndexLive` | The page at `/`, with no fuel maths |
-| `PlanetaryWeb.Mission.Components` | Function components for the step row, results and empty state |
+| `PlanetaryWeb.Mission.Components` | Function components for the weight, steps, summary and total |
 
 - **Ecto is used only for validation.** Embedded schemas and changesets give the
-  form its casting, errors and dynamic steps without a Repo.
+  form its casting and errors without a Repo.
 - **User input never becomes a new atom.** Actions and planets are `Ecto.Enum`
   fields, so unknown values are rejected.
 
@@ -64,7 +64,7 @@ always `index_live.ex`, and everything that only that page uses sits beside it:
       mission/
         index_live.ex          state and events
         index_live.html.heex   markup
-        components.ex          step row, results and empty state
+        components.ex          weight, steps, summary and total
 
 - **Easy to find:** everything behind a page is in one place, so a change to the
   page rarely leads outside its folder.
@@ -98,10 +98,15 @@ that fuel. The formula is reapplied until the result is zero or negative.
 
 - **Inconsistent routes get a warning, not an error.** Launches and landings
   should alternate, and each launch should be from the planet the ship just
-  landed on. Anything else is flagged, and the fuel is still calculated. A route
-  may start or end with either action.
+  landed on. Anything else is flagged under the step, with a one-click fix, and
+  the fuel is still calculated. A route may start or end with either action.
 - **Mass is a whole number of kilograms.** Fractions are rejected, not rounded.
+  Thousands separators, such as "28,801", are accepted.
+- **The page says "weight", the code says "mass".** Kilograms measure mass, but
+  "weight" is the everyday word.
 - **Mass is capped at 1,000,000,000 kg.** Elixir integers have no upper limit
   but floats do, so a huge mass would overflow the formula.
+- **The weight comes first.** The route is locked until there is a valid weight.
+  Clearing the weight later locks the route again but keeps its steps.
 - **Results wait for a complete mission.** The total and any warnings are hidden
   while the mass or a step is missing or invalid.
