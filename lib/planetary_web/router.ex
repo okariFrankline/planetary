@@ -13,7 +13,7 @@ defmodule PlanetaryWeb.Router do
   scope "/", PlanetaryWeb do
     pipe_through :browser
 
-    live "/", MissionLive
+    live "/", Mission.IndexLive
   end
 
   # Enable LiveDashboard in development

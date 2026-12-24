@@ -5,6 +5,18 @@ defmodule Planetary.MissionsTest do
 
   @apollo_11 [launch: :earth, land: :moon, launch: :moon, land: :earth]
 
+  test "actions/0 lists what a step can do" do
+    assert Missions.actions() == [:launch, :land]
+  end
+
+  test "planets/0 lists the planets a step can visit" do
+    assert Missions.planets() == [:earth, :moon, :mars]
+  end
+
+  test "planet_name/1 returns a planet's display name" do
+    assert Missions.planet_name(:mars) == "Mars"
+  end
+
   describe "change_mission/1" do
     test "adds and drops steps through the sort and drop params" do
       attrs = %{
