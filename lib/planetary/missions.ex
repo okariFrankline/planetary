@@ -5,6 +5,7 @@ defmodule Planetary.Missions do
   This is the only module the web layer should call.
   """
 
+  alias Planetary.Missions.FlightStep
   alias Planetary.Missions.FuelCalculator
   alias Planetary.Missions.Mission
   alias Planetary.Missions.Planet
@@ -15,6 +16,18 @@ defmodule Planetary.Missions do
           steps: [FuelCalculator.step()],
           warnings: [String.t()]
         }
+
+  @doc "Lists the actions a step can take."
+  @spec actions() :: [FuelCalculator.action()]
+  def actions, do: Ecto.Enum.values(FlightStep, :action)
+
+  @doc "Lists the planets a step can visit."
+  @spec planets() :: [Planet.t()]
+  defdelegate planets, to: Planet, as: :all
+
+  @doc "Returns the display name of a planet."
+  @spec planet_name(Planet.t()) :: String.t()
+  defdelegate planet_name(planet), to: Planet, as: :name
 
   @doc "Returns a changeset for a mission, for use in forms."
   @spec change_mission(map()) :: Ecto.Changeset.t()

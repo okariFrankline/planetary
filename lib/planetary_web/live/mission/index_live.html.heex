@@ -1,0 +1,52 @@
+<Layouts.app flash={@flash}>
+  <.header>
+    Interplanetary fuel calculator
+    <:subtitle>Enter the ship's mass and flight path to see the fuel it needs.</:subtitle>
+  </.header>
+
+  <%!-- phx-submit stops the Enter key from reloading the page. --%>
+  <.form for={@form} id="mission-form" phx-change="validate" phx-submit="validate">
+    <.input
+      field={@form[:mass]}
+      label="Equipment mass (kg)"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="e.g. 28801"
+    />
+
+    <h2 class="mt-4 mb-2 font-semibold">Flight path</h2>
+
+    <.no_steps :if={@no_steps?} />
+
+    <div id="steps" class="space-y-3">
+      <.inputs_for :let={step} field={@form[:steps]}>
+        <.step_row
+          step={step}
+          sort_name="mission[steps_sort][]"
+          drop_name="mission[steps_drop][]"
+        />
+      </.inputs_for>
+    </div>
+
+    <%!-- Always sent, so that removing the last step reaches the server. --%>
+    <input type="hidden" name="mission[steps_drop][]" />
+
+    <.button
+      id="add-step"
+      type="button"
+      name="mission[steps_sort][]"
+      value="new"
+      phx-click={JS.dispatch("change")}
+      class="btn btn-primary btn-soft mt-4 w-full sm:w-auto"
+    >
+      <.icon name="hero-plus" class="size-4" /> Add step
+    </.button>
+  </.form>
+
+  <div id="results" aria-live="polite">
+    <.fuel_results :if={@fuel && !@no_steps?} fuel={@fuel} />
+    <p :if={!@fuel && !@no_steps?} id="incomplete-mission" class="text-base-content/70">
+      Complete the mass and every step to see the fuel needed.
+    </p>
+  </div>
+</Layouts.app>
