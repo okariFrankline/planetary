@@ -74,19 +74,11 @@ defmodule PlanetaryWeb.Mission.IndexLive do
   end
 
   defp choose(socket, {:step, index}, %{"planet" => planet}) do
-    socket
-    |> assign(:editing, nil)
-    |> update_steps(&List.update_at(&1, index, fn {action, _} -> {action, planet} end))
+    update_steps(socket, &List.update_at(&1, index, fn {action, _} -> {action, planet} end))
   end
 
   defp choose(socket, {:new, _action}, %{"action" => action}) do
     assign(socket, :editing, {:new, action})
-  end
-
-  defp choose(socket, {:new, action}, %{"planet" => planet}) do
-    socket
-    |> assign(:editing, nil)
-    |> add_step({action, planet})
   end
 
   # A second click can arrive after the first one has closed the choices.
