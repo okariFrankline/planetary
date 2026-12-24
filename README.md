@@ -54,6 +54,10 @@ To also check formatting and compiler warnings:
   form its casting and errors without a Repo.
 - **User input never becomes a new atom.** Actions and planets are `Ecto.Enum`
   fields, so unknown values are rejected.
+- **Steps are edited with buttons and radio buttons, not `inputs_for`.** Each
+  choice rewrites the steps in the form's params, so choosing and typing go
+  through the same changeset. Hidden inputs keep the steps in the form when the
+  weight changes.
 
 ### One folder per page
 
